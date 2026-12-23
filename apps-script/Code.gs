@@ -193,7 +193,7 @@ function getKdkmpDetail_(namaKdkmp, koramil) {
   return {
     namaKdkmp: namaKdkmp,
     koramil: koramil || (driveEntry ? driveEntry.koramil : ''),
-    kecamatan: mgrEntry ? String(mgrEntry.data[1] || '') : '',
+    kecamatan: mgrEntry ? String(mgrEntry.data[1] || (driveEntry ? driveEntry.kecamatan : '')) : (driveEntry ? driveEntry.kecamatan : ''),
     manager: mgrEntry ? {
       bangunan: String(mgrEntry.data[3] || ''),
       statusManager: String(mgrEntry.data[5] || ''),

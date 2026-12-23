@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- Rounded square badge background -->
+    <path android:pathData="M16,0H48C56.8,0 64,7.2 64,16V48C64,56.8 56.8,64 48,64H16C7.2,64 0,56.8 0,48V16C0,7.2 7.2,0 16,0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="64"
+                android:endY="64"
+                android:startX="0"
+                android:startY="0"
+                android:type="linear">
+                <item android:color="#FF0E5A36" android:offset="0.0" />
+                <item android:color="#FF063A22" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Minimalist shield outline -->
+    <path
+        android:fillColor="#18FFFFFF"
+        android:pathData="M32,10L50,17V32.5C50,43.2 42.4,51.6 32,56C21.6,51.6 14,43.2 14,32.5V17L32,10Z"
+        android:strokeColor="#FFD8AF4E"
+        android:strokeWidth="1.9"
+        android:strokeLineJoin="round" />
+
+    <!-- Cooperative store/pavilion silhouette -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M32,20.5L20.5,29C20,29.4 20.3,30.2 21,30.2H23.2V41.6C23.2,42.5 23.9,43.2 24.8,43.2H39.2C40.1,43.2 40.8,42.5 40.8,41.6V30.2H43C43.7,30.2 44,29.4 43.5,29L32,20.5Z" />
+
+    <!-- Door archway -->
+    <path
+        android:fillColor="#FF0A472A"
+        android:pathData="M28.8,43.2V35.2C28.8,33.7 30,32.5 31.5,32.5H32.5C34,32.5 35.2,33.7 35.2,35.2V43.2H28.8Z" />
+
+    <!-- Gold star emblem -->
+    <path
+        android:fillColor="#FFE2BC5A"
+        android:pathData="M32,14L33,16.5L35.7,16.6L33.5,18.2L34.3,20.7L32,19.2L29.7,20.7L30.5,18.2L28.3,16.6L31,16.5Z" />
+
+    <!-- Gold accent base bar -->
+    <path
+        android:fillColor="#FFE2BC5A"
+        android:pathData="M23,46H41C41.6,46 42,46.4 42,47C42,47.6 41.6,48 41,48H23C22.4,48 22,47.6 22,47C22,46.4 22.4,46 23,46Z" />
+</vector>

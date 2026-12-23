@@ -10,7 +10,7 @@ import id.kodim0322.kdkmp.BuildConfig
 import id.kodim0322.kdkmp.data.model.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -32,20 +32,34 @@ class AppsScriptRepository(
         .followSslRedirects(true)
         .build()
 
+    private fun parseResponseBody(bodyStr: String, httpCode: Int): String {
+        val trimmed = bodyStr.trim()
+        if (trimmed.startsWith("<")) {
+            throw IllegalStateException(
+                "Server mengembalikan halaman HTML (HTTP $httpCode). Pastikan URL Web App Apps Script sudah di-deploy dengan akses Anyone."
+            )
+        }
+        return trimmed
+    }
+
     private suspend inline fun <reified T> get(
         action: String,
         params: Map<String, String> = emptyMap()
     ): Result<T> = withContext(Dispatchers.IO) {
         try {
-            val urlBuilder = baseUrl.toHttpUrl().newBuilder()
-                .addQueryParameter("action", action)
+            val base = baseUrl.toHttpUrlOrNull()
+                ?: return@withContext Result.failure(IllegalStateException("URL Apps Script tidak valid"))
+            val urlBuilder = base.newBuilder().addQueryParameter("action", action)
             if (apiKey.isNotBlank()) urlBuilder.addQueryParameter("key", apiKey)
             params.forEach { (k, v) -> urlBuilder.addQueryParameter(k, v) }
 
             val request = Request.Builder().url(urlBuilder.build()).get().build()
             val bodyStr = client.newCall(request).execute().use { resp ->
-                if (!resp.isSuccessful) throw IllegalStateException("HTTP ${resp.code}")
-                resp.body?.string() ?: throw IllegalStateException("Empty body")
+                val raw = resp.body?.string().orEmpty()
+                if (!resp.isSuccessful) {
+                    throw IllegalStateException("HTTP ${resp.code}")
+                }
+                parseResponseBody(raw, resp.code)
             }
 
             val type = TypeToken.getParameterized(ApiResponse::class.java, T::class.java).type
@@ -65,15 +79,19 @@ class AppsScriptRepository(
         params: Map<String, String> = emptyMap()
     ): Result<List<T>> = withContext(Dispatchers.IO) {
         try {
-            val urlBuilder = baseUrl.toHttpUrl().newBuilder()
-                .addQueryParameter("action", action)
+            val base = baseUrl.toHttpUrlOrNull()
+                ?: return@withContext Result.failure(IllegalStateException("URL Apps Script tidak valid"))
+            val urlBuilder = base.newBuilder().addQueryParameter("action", action)
             if (apiKey.isNotBlank()) urlBuilder.addQueryParameter("key", apiKey)
             params.forEach { (k, v) -> urlBuilder.addQueryParameter(k, v) }
 
             val request = Request.Builder().url(urlBuilder.build()).get().build()
             val bodyStr = client.newCall(request).execute().use { resp ->
-                if (!resp.isSuccessful) throw IllegalStateException("HTTP ${resp.code}")
-                resp.body?.string() ?: throw IllegalStateException("Empty body")
+                val raw = resp.body?.string().orEmpty()
+                if (!resp.isSuccessful) {
+                    throw IllegalStateException("HTTP ${resp.code}")
+                }
+                parseResponseBody(raw, resp.code)
             }
 
             val listType = TypeToken.getParameterized(List::class.java, T::class.java).type
@@ -103,8 +121,11 @@ class AppsScriptRepository(
                 .build()
 
             val bodyStr = client.newCall(request).execute().use { resp ->
-                if (!resp.isSuccessful) throw IllegalStateException("HTTP ${resp.code}")
-                resp.body?.string() ?: throw IllegalStateException("Empty body")
+                val raw = resp.body?.string().orEmpty()
+                if (!resp.isSuccessful) {
+                    throw IllegalStateException("HTTP ${resp.code}")
+                }
+                parseResponseBody(raw, resp.code)
             }
 
             val type = TypeToken.getParameterized(ApiResponse::class.java, T::class.java).type
@@ -159,6 +180,52 @@ class AppsScriptRepository(
                 "acStatus" to data.acStatus, "acKet" to data.acKet,
                 "listrikStatus" to data.listrikStatus, "listrikKet" to data.listrikKet,
                 "airStatus" to data.airStatus, "airKet" to data.airKet
+            )
+        )
+
+    suspend fun updateSarpras2(namaKdkmp: String, data: Sarpras2Data): Result<Map<String, Any>> =
+        post(
+            mapOf(
+                "action" to "update_sarpras2",
+                "namaKdkmp" to namaKdkmp,
+                "truckStatus" to data.truckStatus, "truckJumlah" to data.truckJumlah,
+                "pickupStatus" to data.pickupStatus, "pickupJumlah" to data.pickupJumlah,
+                "aparStatus" to data.aparStatus, "aparJumlah" to data.aparJumlah,
+                "printerStatus" to data.printerStatus, "printerJumlah" to data.printerJumlah,
+                "palletStatus" to data.palletStatus, "palletJumlah" to data.palletJumlah,
+                "keterangan" to data.keterangan
+            )
+        )
+
+    suspend fun updatePos(namaKdkmp: String, data: PosData): Result<Map<String, Any>> =
+        post(
+            mapOf(
+                "action" to "update_distribusi",
+                "jenis" to "pos",
+                "namaKdkmp" to namaKdkmp,
+                "status" to data.status,
+                "versi" to data.versi,
+                "tanggalAktifasi" to data.tanggalAktifasi,
+                "keterangan" to data.keterangan
+            )
+        )
+
+    suspend fun updateDistribusi(
+        jenis: String,
+        namaKdkmp: String,
+        data: DistribusiData
+    ): Result<Map<String, Any>> =
+        post(
+            mapOf(
+                "action" to "update_distribusi",
+                "jenis" to jenis,
+                "namaKdkmp" to namaKdkmp,
+                "status" to data.status,
+                "tahap1Jumlah" to data.tahap1Jumlah,
+                "tahap1Tanggal" to data.tahap1Tanggal,
+                "tahap2Jumlah" to data.tahap2Jumlah,
+                "tahap2Tanggal" to data.tahap2Tanggal,
+                "keterangan" to data.keterangan
             )
         )
 
