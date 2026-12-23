@@ -19,7 +19,7 @@ android {
         buildConfigField(
             "String",
             "APPS_SCRIPT_URL",
-            "\"https://script.google.com/macros/s/AKfycbw37-R-NRuhF7bHB1IruAA0k0mTHEYvXdp8TYmr0tY/dev\""
+            "\"https://script.google.com/macros/s/AKfycbyXEX5HLeK3xIg8UxQkbo1889aa7IH13LZvRGmpepaiO2Xqv0qCBlCeWGLc_dZCP18/exec\""
         )
         buildConfigField("String", "API_KEY", "\"\"")
     }
