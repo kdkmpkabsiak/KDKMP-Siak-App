@@ -5,8 +5,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -15,6 +17,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import id.kodim0322.kdkmp.data.model.KdkmpItem
 import id.kodim0322.kdkmp.ui.theme.KdkmpColors
 
 data class BadgePalette(val bg: Color, val fg: Color)
@@ -247,3 +250,151 @@ fun QuickOptionChips(
         }
     }
 }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ManagerLoginDialog(
+    kdkmpList: List<id.kodim0322.kdkmp.data.model.KdkmpItem>,
+    onDismiss: () -> Unit,
+    onLoginSuccess: (kdkmpName: String, managerName: String, koramil: String) -> Unit
+) {
+    var selectedKoramil by remember { mutableStateOf("Semua") }
+    var selectedKdkmp by remember { mutableStateOf<id.kodim0322.kdkmp.data.model.KdkmpItem?>(null) }
+    var inputManagerName by remember { mutableStateOf("") }
+    var errorText by remember { mutableStateOf<String?>(null) }
+
+    val koramilOptions = listOf("Semua", "Koramil 01", "Koramil 02", "Koramil 03", "Koramil 04", "Koramil 05", "Koramil 06")
+
+    val filteredList = remember(kdkmpList, selectedKoramil) {
+        if (selectedKoramil == "Semua") kdkmpList
+        else kdkmpList.filter { it.koramil.contains(selectedKoramil, ignoreCase = true) }
+    }
+
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(androidx.compose.material.icons.Icons.Rounded.Lock, contentDescription = null, tint = KdkmpColors.Emerald)
+                Text("Login Manager KDKMP", style = MaterialTheme.typography.titleLarge)
+            }
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    "Pilih unit KDKMP Anda dan masukkan nama Manager untuk mengaktifkan akses edit data pada unit tersebut.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = KdkmpColors.TextSecondary
+                )
+
+                Text("Pilih Koramil:", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                ScrollableTabRow(
+                    selectedTabIndex = koramilOptions.indexOf(selectedKoramil).coerceAtLeast(0),
+                    edgePadding = 0.dp,
+                    containerColor = Color.Transparent,
+                    divider = {}
+                ) {
+                    koramilOptions.forEach { kor ->
+                        Tab(
+                            selected = selectedKoramil == kor,
+                            onClick = { selectedKoramil = kor; selectedKdkmp = null },
+                            text = { Text(kor, style = MaterialTheme.typography.labelSmall) }
+                        )
+                    }
+                }
+
+                Text("Pilih KDKMP Unit:", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                var expanded by remember { mutableStateOf(false) }
+                ExposedDropdownMenuBox(
+                    expanded = expanded,
+                    onExpandedChange = { expanded = !expanded }
+                ) {
+                    OutlinedTextField(
+                        value = selectedKdkmp?.namaKdkmp ?: "-- Pilih KDKMP Unit --",
+                        onValueChange = {},
+                        readOnly = true,
+                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                        modifier = Modifier.fillMaxWidth().menuAnchor(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = KdkmpColors.Emerald,
+                            unfocusedBorderColor = KdkmpColors.Border
+                        )
+                    )
+                    ExposedDropdownMenu(
+                        expanded = expanded,
+                        onDismissRequest = { expanded = false }
+                    ) {
+                        filteredList.forEach { item ->
+                            DropdownMenuItem(
+                                text = { Text("${item.namaKdkmp} (${item.koramil})", style = MaterialTheme.typography.bodySmall) },
+                                onClick = {
+                                    selectedKdkmp = item
+                                    if (item.namaManager.isNotBlank() && item.namaManager != "-") {
+                                        inputManagerName = item.namaManager
+                                    }
+                                    expanded = false
+                                }
+                            )
+                        }
+                    }
+                }
+
+                Text("Nama Manager / Penanggung Jawab:", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                OutlinedTextField(
+                    value = inputManagerName,
+                    onValueChange = { inputManagerName = it; errorText = null },
+                    placeholder = { Text("Contoh: Budi Santoso") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = KdkmpColors.Emerald,
+                        unfocusedBorderColor = KdkmpColors.Border
+                    )
+                )
+
+                if (selectedKdkmp != null && selectedKdkmp!!.namaManager.isNotBlank() && selectedKdkmp!!.namaManager != "-") {
+                    Text(
+                        "Manager di Sheets: ${selectedKdkmp!!.namaManager}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = KdkmpColors.Emerald
+                    )
+                }
+
+                if (errorText != null) {
+                    Text(
+                        text = errorText!!,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = KdkmpColors.DangerFg
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    if (selectedKdkmp == null) {
+                        errorText = "Silakan pilih unit KDKMP terlebih dahulu."
+                        return@Button
+                    }
+                    if (inputManagerName.isBlank()) {
+                        errorText = "Silakan masukkan nama Manager."
+                        return@Button
+                    }
+                    onLoginSuccess(selectedKdkmp!!.namaKdkmp, inputManagerName.trim(), selectedKdkmp!!.koramil)
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = KdkmpColors.Emerald)
+            ) {
+                Icon(androidx.compose.material.icons.Icons.Rounded.Check, null, Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Login Manager")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Batal", color = KdkmpColors.TextSecondary)
+            }
+        }
+    )
+}
+

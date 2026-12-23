@@ -260,7 +260,7 @@ fun VendorsScreen(
 private fun vendorIcon(kategori: String): ImageVector {
     val k = kategori.lowercase()
     return when {
-        k.contains("rak") -> Icons.Rounded.Shelves
+        k.contains("rak") -> Icons.Rounded.ViewModule
         k.contains("mebel") || k.contains("furni") -> Icons.Rounded.Chair
         k.contains("cctv") || k.contains("kamera") -> Icons.Rounded.Videocam
         k.contains("kasir") || k.contains("pos") -> Icons.Rounded.PointOfSale

@@ -22,11 +22,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import id.kodim0322.kdkmp.data.model.*
 import id.kodim0322.kdkmp.data.remote.AppsScriptRepository
+import id.kodim0322.kdkmp.ui.components.ManagerLoginDialog
+import id.kodim0322.kdkmp.ui.theme.KdkmpColors
+import id.kodim0322.kdkmp.ui.theme.KdkmpTheme
 import id.kodim0322.kdkmp.ui.screens.DashboardScreen
 import id.kodim0322.kdkmp.ui.screens.KdkmpDetailScreen
 import id.kodim0322.kdkmp.ui.screens.KdkmpListScreen
 import id.kodim0322.kdkmp.ui.screens.VendorsScreen
-import id.kodim0322.kdkmp.ui.theme.KdkmpColors
 import id.kodim0322.kdkmp.ui.theme.KdkmpTheme
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -60,6 +62,11 @@ private fun MainApp(repo: AppsScriptRepository) {
     var vendors by remember { mutableStateOf<List<VendorItem>>(emptyList()) }
     var selectedItem by remember { mutableStateOf<KdkmpItem?>(null) }
     var detail by remember { mutableStateOf<KdkmpDetail?>(null) }
+
+    // Manager Authentication state
+    var loggedInKdkmpName by remember { mutableStateOf<String?>(null) }
+    var loggedInManagerName by remember { mutableStateOf<String?>(null) }
+    var showLoginDialog by remember { mutableStateOf(false) }
 
     var isLoading by remember { mutableStateOf(false) }
     var isSaving by remember { mutableStateOf(false) }
@@ -137,8 +144,32 @@ private fun MainApp(repo: AppsScriptRepository) {
         }
     }
 
+    fun checkEditAuth(item: KdkmpItem): Boolean {
+        if (loggedInKdkmpName != item.namaKdkmp) {
+            detailStatusIsError = true
+            detailStatus = "Akses ditolak: Anda harus login sebagai Manager untuk unit ${item.namaKdkmp}."
+            showLoginDialog = true
+            return false
+        }
+        return true
+    }
+
     LaunchedEffect(Unit) {
         loadInitial()
+    }
+
+    if (showLoginDialog) {
+        ManagerLoginDialog(
+            kdkmpList = kdkmpList,
+            onDismiss = { showLoginDialog = false },
+            onLoginSuccess = { kdkmp, mgr, koramil ->
+                loggedInKdkmpName = kdkmp
+                loggedInManagerName = mgr
+                showLoginDialog = false
+                detailStatusIsError = false
+                detailStatus = "Berhasil login sebagai Manager $mgr di $kdkmp!"
+            }
+        )
     }
 
     val currentItem = selectedItem
@@ -151,10 +182,20 @@ private fun MainApp(repo: AppsScriptRepository) {
             isSaving = isSaving,
             statusMessage = detailStatus,
             isErrorStatus = detailStatusIsError,
+            loggedInKdkmpName = loggedInKdkmpName,
+            loggedInManagerName = loggedInManagerName,
+            onOpenLoginDialog = { showLoginDialog = true },
+            onLogoutManager = {
+                loggedInKdkmpName = null
+                loggedInManagerName = null
+                detailStatusIsError = false
+                detailStatus = "Berhasil logout manager."
+            },
             onDismissStatus = { detailStatus = null },
             onRefresh = { loadDetail(currentItem, silent = true) },
             onBack = { selectedItem = null },
             onSaveManager = { mgr ->
+                if (!checkEditAuth(currentItem)) return@KdkmpDetailScreen
                 scope.launch {
                     isSaving = true
                     val res = repo.updateManager(currentItem.namaKdkmp, mgr)
@@ -163,6 +204,7 @@ private fun MainApp(repo: AppsScriptRepository) {
                 }
             },
             onSaveSarpras1 = { srp ->
+                if (!checkEditAuth(currentItem)) return@KdkmpDetailScreen
                 scope.launch {
                     isSaving = true
                     val res = repo.updateSarpras1(currentItem.namaKdkmp, srp)
@@ -171,6 +213,7 @@ private fun MainApp(repo: AppsScriptRepository) {
                 }
             },
             onSaveSarpras2 = { srp2 ->
+                if (!checkEditAuth(currentItem)) return@KdkmpDetailScreen
                 scope.launch {
                     isSaving = true
                     val res = repo.updateSarpras2(currentItem.namaKdkmp, srp2)
@@ -179,6 +222,7 @@ private fun MainApp(repo: AppsScriptRepository) {
                 }
             },
             onSavePos = { pos ->
+                if (!checkEditAuth(currentItem)) return@KdkmpDetailScreen
                 scope.launch {
                     isSaving = true
                     val res = repo.updatePos(currentItem.namaKdkmp, pos)
@@ -187,6 +231,7 @@ private fun MainApp(repo: AppsScriptRepository) {
                 }
             },
             onSaveDistribusi = { jenis, dist ->
+                if (!checkEditAuth(currentItem)) return@KdkmpDetailScreen
                 scope.launch {
                     isSaving = true
                     val label = when (jenis) {
@@ -201,6 +246,7 @@ private fun MainApp(repo: AppsScriptRepository) {
                 }
             },
             onUploadFile = { kategori, uri ->
+                if (!checkEditAuth(currentItem)) return@KdkmpDetailScreen
                 scope.launch {
                     isSaving = true
                     repo.uploadFile(
@@ -313,6 +359,13 @@ private fun MainApp(repo: AppsScriptRepository) {
                     isLoading = isLoading,
                     error = errorMsg,
                     lastSynced = lastSynced,
+                    loggedInKdkmpName = loggedInKdkmpName,
+                    loggedInManagerName = loggedInManagerName,
+                    onOpenLoginDialog = { showLoginDialog = true },
+                    onLogoutManager = {
+                        loggedInKdkmpName = null
+                        loggedInManagerName = null
+                    },
                     onRefresh = ::loadInitial,
                     onSelectKoramil = { koramil ->
                         koramilFilter = koramil

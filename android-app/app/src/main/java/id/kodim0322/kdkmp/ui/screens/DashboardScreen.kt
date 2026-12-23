@@ -39,6 +39,10 @@ fun DashboardScreen(
     isLoading: Boolean,
     error: String?,
     lastSynced: String?,
+    loggedInKdkmpName: String?,
+    loggedInManagerName: String?,
+    onOpenLoginDialog: () -> Unit,
+    onLogoutManager: () -> Unit,
     onRefresh: () -> Unit,
     onSelectKoramil: (String) -> Unit
 ) {
@@ -130,6 +134,55 @@ fun DashboardScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
+            item {
+                CleanCard(
+                    containerColor = if (loggedInKdkmpName != null) KdkmpColors.SuccessBg else KdkmpColors.CardBg,
+                    borderColor = if (loggedInKdkmpName != null) KdkmpColors.SuccessFg.copy(alpha = 0.3f) else KdkmpColors.Border
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                imageVector = if (loggedInKdkmpName != null) Icons.Rounded.VerifiedUser else Icons.Rounded.LockOpen,
+                                contentDescription = null,
+                                tint = if (loggedInKdkmpName != null) KdkmpColors.SuccessFg else KdkmpColors.Gold
+                            )
+                            Column {
+                                Text(
+                                    text = if (loggedInKdkmpName != null) "Login Manager: ${loggedInManagerName ?: "Manager"}" else "Akses Edit Terbatas",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = KdkmpColors.TextPrimary
+                                )
+                                Text(
+                                    text = if (loggedInKdkmpName != null) "Unit: $loggedInKdkmpName" else "Login sebagai manager untuk mengedit data KDKMP.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = KdkmpColors.TextSecondary
+                                )
+                            }
+                        }
+                        if (loggedInKdkmpName != null) {
+                            TextButton(onClick = onLogoutManager) {
+                                Text("Keluar", color = KdkmpColors.DangerFg, style = MaterialTheme.typography.labelMedium)
+                            }
+                        } else {
+                            Button(
+                                onClick = onOpenLoginDialog,
+                                colors = ButtonDefaults.buttonColors(containerColor = KdkmpColors.Emerald),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                            ) {
+                                Text("Login Manager", style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
+                    }
+                }
+            }
             if (error != null) {
                 item {
                     CleanCard(
@@ -268,7 +321,7 @@ fun DashboardScreen(
                             icon = Icons.Rounded.Inventory2
                         )
                         HorizontalDivider(color = KdkmpColors.Border)
-                        SarprasProgressRow("Rak", data.sarprasSummary.rak, data.totalKdkmp, Icons.Rounded.Shelves)
+                        SarprasProgressRow("Rak", data.sarprasSummary.rak, data.totalKdkmp, Icons.Rounded.ViewModule)
                         SarprasProgressRow("Mebel", data.sarprasSummary.mebel, data.totalKdkmp, Icons.Rounded.Chair)
                         SarprasProgressRow("CCTV", data.sarprasSummary.cctv, data.totalKdkmp, Icons.Rounded.Videocam)
                         SarprasProgressRow("Mesin Kasir", data.sarprasSummary.mesinKasir, data.totalKdkmp, Icons.Rounded.PointOfSale)

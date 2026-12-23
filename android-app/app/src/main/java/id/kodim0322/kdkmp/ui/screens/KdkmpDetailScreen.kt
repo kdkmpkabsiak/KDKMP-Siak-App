@@ -43,6 +43,10 @@ fun KdkmpDetailScreen(
     isSaving: Boolean,
     statusMessage: String?,
     isErrorStatus: Boolean,
+    loggedInKdkmpName: String?,
+    loggedInManagerName: String?,
+    onOpenLoginDialog: () -> Unit,
+    onLogoutManager: () -> Unit,
     onDismissStatus: () -> Unit,
     onRefresh: () -> Unit,
     onBack: () -> Unit,
@@ -115,6 +119,61 @@ fun KdkmpDetailScreen(
                 .fillMaxSize()
                 .padding(padding)
         ) {
+            val isMyUnit = (loggedInKdkmpName == item.namaKdkmp)
+            if (!isMyUnit) {
+                Surface(
+                    color = KdkmpColors.WarningBg,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(Icons.Rounded.Lock, null, tint = KdkmpColors.WarningFg, modifier = Modifier.size(20.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Akses Edit Terbatas",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = KdkmpColors.WarningFg,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = if (loggedInKdkmpName != null) "Anda login di unit '$loggedInKdkmpName'. Edit hanya diizinkan untuk unit ini." else "Belum login sebagai Manager unit ini. Tekan login untuk mengaktifkan akses edit.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = KdkmpColors.TextPrimary
+                            )
+                        }
+                        Button(
+                            onClick = onOpenLoginDialog,
+                            colors = ButtonDefaults.buttonColors(containerColor = KdkmpColors.Emerald),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                        ) {
+                            Text("Login Unit", style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
+            } else {
+                Surface(
+                    color = KdkmpColors.SuccessBg,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(Icons.Rounded.VerifiedUser, null, tint = KdkmpColors.SuccessFg, modifier = Modifier.size(16.dp))
+                        Text(
+                            text = "Akses Edit Aktif: Manager ${loggedInManagerName ?: ""} (${loggedInKdkmpName})",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = KdkmpColors.SuccessFg,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+            }
+
             // Modern TabRow with icons
             TabRow(
                 selectedTabIndex = selectedTab,
@@ -514,7 +573,7 @@ private fun Sarpras1Form(
             }
         }
 
-        SarprasItemEditor("Rak", Icons.Rounded.Shelves, rakStatus, { rakStatus = it }, rakKet, { rakKet = it })
+        SarprasItemEditor("Rak", Icons.Rounded.ViewModule, rakStatus, { rakStatus = it }, rakKet, { rakKet = it })
         SarprasItemEditor("Mebel", Icons.Rounded.Chair, mebelStatus, { mebelStatus = it }, mebelKet, { mebelKet = it })
         SarprasItemEditor("CCTV", Icons.Rounded.Videocam, cctvStatus, { cctvStatus = it }, cctvKet, { cctvKet = it })
         SarprasItemEditor("Mesin Kasir", Icons.Rounded.PointOfSale, kasirStatus, { kasirStatus = it }, kasirKet, { kasirKet = it })
